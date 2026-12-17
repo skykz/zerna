@@ -68,6 +68,9 @@ export default function Login() {
             el.focus();
           }}
         />
+        <a className="guest-link" href="/confirm">
+          Я гость · Ввести код покупки
+        </a>
       </form>
     </main>
   );

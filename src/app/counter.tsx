@@ -13,6 +13,8 @@ import {
   Users,
   Footprints,
 } from "lucide-react";
+import { Checkout } from "./checkout";
+import { money, requestBill, unitPrice, type Bill } from "../payments";
 import { logout } from "./actions";
 import { Logo, Pad } from "./controls";
 import {
@@ -24,8 +26,10 @@ import {
   type Guest,
 } from "../loyalty";
 
+const pendingKey = "zerna.checkout.v1";
+type Ticket = Pick<Bill, "code" | "id">;
 const storageKey = "zerna.guests.v1";
-type Screen = "phone" | "register" | "order" | "done" | "stats";
+type Screen = "phone" | "register" | "order" | "checkout" | "done" | "stats";
 
 function Stats({ guests }: { guests: Guests }) {
   const all = Object.values(guests);
@@ -88,7 +92,11 @@ function Stamps({ guest }: { guest: Guest }) {
   );
 }
 
-export default function Counter() {
+export default function Counter({ origin }: { origin: string }) {
+  const [ticket, setTicket] = useState<Ticket>();
+  const [busy, setBusy] = useState(false);
+  const [paid, setPaid] = useState<Bill>();
+
   const [screen, setScreen] = useState<Screen>("phone");
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
@@ -101,10 +109,62 @@ export default function Counter() {
   const next = guest && order(guest, count);
   const gifts = guest ? next.gifts - guest.gifts : 0;
 
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(pendingKey);
+      if (!raw) return;
+      const current = JSON.parse(raw);
+      const data = load();
+      if (!data) return;
+      if (
+        !data[current.phone] ||
+        data[current.phone].visits !== current.visits
+      ) {
+        sessionStorage.removeItem(pendingKey);
+        return;
+      }
+      setPhone(current.phone);
+      setTicket(current.ticket);
+      setCount(current.count);
+      setScreen("checkout");
+    } catch {
+      setError("Не удалось восстановить заказ. Проверьте хранилище браузера.");
+    }
+  }, []);
+
+  async function startCheckout() {
+    setBusy(true);
+    setError("");
+    try {
+      const { code, id } = await requestBill({
+        action: "create",
+        count,
+        progress: guest.cups % 6,
+      });
+      const ticket = { code, id };
+      sessionStorage.setItem(
+        pendingKey,
+        JSON.stringify({ ticket, phone, count, visits: guest.visits }),
+      );
+      setTicket(ticket);
+      setScreen("checkout");
+    } catch {
+      setError(
+        "Не удалось получить код. Проверьте соединение и повторите попытку.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function go(target: Screen) {
+    if (ticket) {
+      sessionStorage.removeItem(pendingKey);
+      setTicket(undefined);
+    }
     setScreen(target);
     setError("");
-    setCount(1);
+    if (!ticket || target !== "order") setCount(1);
     if (target === "phone" || target === "stats") {
       setPhone("");
       setName("");
@@ -158,32 +218,34 @@ export default function Counter() {
     <div className="workspace">
       <header className="flex items-center justify-between">
         <Logo />
-        <nav className="flex items-center gap-2">
-          <button
-            className="secondary"
-            onClick={() => {
-              if (screen === "stats") go("phone");
-              else if (load()) go("stats");
-            }}
-          >
-            {screen === "stats" ? (
-              <>
-                <Coffee size={20} />
-                Касса
-              </>
-            ) : (
-              <>
-                <ChartNoAxesColumn size={20} />
-                Статистика
-              </>
-            )}
-          </button>
-          <form action={logout}>
-            <button className="secondary" aria-label="Выйти" title="Выйти">
-              <LogOut size={20} />
+        {!ticket && !busy && (
+          <nav className="flex items-center gap-2">
+            <button
+              className="secondary"
+              onClick={() => {
+                if (screen === "stats") go("phone");
+                else if (load()) go("stats");
+              }}
+            >
+              {screen === "stats" ? (
+                <>
+                  <Coffee size={20} />
+                  Касса
+                </>
+              ) : (
+                <>
+                  <ChartNoAxesColumn size={20} />
+                  Статистика
+                </>
+              )}
             </button>
-          </form>
-        </nav>
+            <form action={logout}>
+              <button className="secondary" aria-label="Выйти" title="Выйти">
+                <LogOut size={20} />
+              </button>
+            </form>
+          </nav>
+        )}
       </header>
 
       <main className="center">
@@ -196,6 +258,23 @@ export default function Counter() {
             <p role="alert" className="error mb-4">
               {error}
             </p>
+          )}
+          {ticket && screen === "checkout" && (
+            <Checkout
+              ticket={ticket}
+              origin={origin || location.origin}
+              back={() => go("order")}
+              complete={(bill) => {
+                if (
+                  bill.count !== count ||
+                  bill.gifts !== gifts ||
+                  bill.state !== "approved"
+                )
+                  return;
+                setPaid(bill);
+                save(next, "done");
+              }}
+            />
           )}
           {screen === "phone" && (
             <form
@@ -245,7 +324,11 @@ export default function Counter() {
           )}
           {screen === "stats" && <Stats guests={guests} />}
           {(screen === "register" || screen === "order") && (
-            <button onClick={() => go("phone")} className="back">
+            <button
+              onClick={() => go("phone")}
+              className="back"
+              disabled={busy}
+            >
               <ArrowLeft size={18} />
               Назад
             </button>
@@ -288,6 +371,13 @@ export default function Counter() {
                   Заказ учтён{savedGifts > 0 && " · В подарок: " + savedGifts}
                 </div>
               )}
+              {screen === "done" && paid && (
+                <p className="text-sm mb-4">
+                  {paid.amount
+                    ? `${paid.provider} · ${money(paid.amount)} · Тестовая оплата`
+                    : "Без оплаты"}
+                </p>
+              )}
               <h1 className="wrap-anywhere">{guest.name}</h1>
               <p className="sub">
                 +7 {formatPhone(phone)} · Визитов: {guest.visits}
@@ -303,7 +393,7 @@ export default function Counter() {
                   <div className="my-3 flex items-center justify-center gap-4">
                     <button
                       className="secondary step"
-                      disabled={count <= 1}
+                      disabled={busy || count <= 1}
                       onClick={() => setCount(count - 1)}
                       aria-label="Уменьшить"
                     >
@@ -314,6 +404,7 @@ export default function Counter() {
                     </output>
                     <button
                       className="secondary step"
+                      disabled={busy}
                       onClick={() => setCount(count + 1)}
                       aria-label="Увеличить"
                     >
@@ -323,18 +414,21 @@ export default function Counter() {
                   <p className="sub mb-5">
                     К оплате: {count - gifts} · В подарок: {gifts}
                   </p>
+                  <p className="text-sm mb-3">
+                    {count === gifts
+                      ? "Без оплаты"
+                      : `Тестовая оплата · ${money(unitPrice)} за чашку`}
+                  </p>
                   <button
                     className="primary checkout"
-                    onClick={() => save(next, "done")}
+                    disabled={busy}
+                    onClick={startCheckout}
                   >
-                    {gifts ? (
-                      <>
-                        <Gift size={21} />
-                        Выдать бесплатный кофе{gifts > 1 && " × " + gifts}
-                      </>
-                    ) : (
-                      "Подтвердить заказ"
-                    )}
+                    {busy
+                      ? "Создаём код…"
+                      : count === gifts
+                        ? "Показать QR для подарка"
+                        : `Показать QR · ${money((count - gifts) * unitPrice)}`}
                   </button>
                 </>
               )}

@@ -327,3 +327,22 @@ dl .tile {
   position: sticky;
   bottom: 10px;
 }
+.guest-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  margin: 16px 0 -10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.method {
+  border: 2px solid transparent;
+}
+.method[aria-pressed="true"] {
+  background: #e5f2e8;
+  border-color: var(--green);
+}

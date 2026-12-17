@@ -3,5 +3,9 @@ import Login from "./login";
 import Counter from "./counter";
 
 export default async function Page() {
-  return (await signedIn()) ? <Counter /> : <Login />;
+  return (await signedIn()) ? (
+    <Counter origin={process.env.GUEST_ORIGIN ?? ""} />
+  ) : (
+    <Login />
+  );
 }
