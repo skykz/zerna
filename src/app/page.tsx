@@ -4,7 +4,9 @@ import Counter from "./counter";
 
 export default async function Page() {
   return (await signedIn()) ? (
-    <Counter origin={process.env.GUEST_ORIGIN ?? ""} />
+    <Counter
+      origin={process.env.VERCEL ? "" : (process.env.GUEST_ORIGIN ?? "")}
+    />
   ) : (
     <Login />
   );

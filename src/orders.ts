@@ -51,16 +51,24 @@ export class Orders {
     provider?: Provider,
     now = Date.now(),
   ) {
-    const bill = this.lookup(code, now);
-    if (!bill || bill.id !== id) return;
-    if (bill.state !== "waiting") return bill;
-    if (
-      decision !== "cancelled" &&
-      (bill.amount > 0 ? !provider : provider || decision === "declined")
-    )
-      return;
-    bill.state = decision;
-    if (provider) bill.provider = provider;
-    return bill;
+    return decide(this.lookup(code, now), id, decision, provider);
   }
+}
+
+export function decide(
+  bill: Bill | undefined,
+  id: string,
+  decision: "approved" | "declined" | "cancelled",
+  provider?: Provider,
+) {
+  if (!bill || bill.id !== id) return;
+  if (bill.state !== "waiting") return bill;
+  if (
+    decision !== "cancelled" &&
+    (bill.amount > 0 ? !provider : provider || decision === "declined")
+  )
+    return;
+  bill.state = decision;
+  if (provider) bill.provider = provider;
+  return bill;
 }

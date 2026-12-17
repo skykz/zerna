@@ -14,6 +14,7 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@vercel/blob": "^2.9.0",
     "lucide-react": "^1.94.0",
     "next": "^16.5.3",
     "qrcode.react": "^4.2.0",
@@ -22,5 +23,8 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "zod": "^4.6.6"
+  }
 }

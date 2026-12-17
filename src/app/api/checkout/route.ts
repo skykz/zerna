@@ -1,9 +1,7 @@
 import { signedIn } from "../../session";
-import { Orders } from "../../../orders";
+import { orders } from "./store";
 import { methods, unitPrice } from "../../../payments";
 
-const scope = globalThis as typeof globalThis & { zernaOrders?: Orders };
-const orders = (scope.zernaOrders ??= new Orders());
 const error = (message: string, status = 400) =>
   Response.json({ error: message }, { status });
 const invalid = () =>
@@ -14,13 +12,21 @@ let misses = 0,
 export async function POST(req: Request) {
   if (req.headers.get("content-type") !== "application/json")
     return error("Неверный формат");
+  try {
+    return await processRequest(req);
+  } catch {
+    return error("Сервис подтверждения временно недоступен.", 503);
+  }
+}
+
+async function processRequest(req: Request) {
   const data = await req.json().catch(() => null);
   if (!data || typeof data !== "object") return error("Неверный запрос");
   const { action, code, id, provider } = data;
   if (action === "create" || action === "cancel" || action === "status") {
     if (!(await signedIn())) return error("Войдите в кассу ещё раз.", 401);
     if (action === "create") {
-      const bill = orders.create(data.count, data.progress, unitPrice);
+      const bill = await orders.create(data.count, data.progress, unitPrice);
       return bill ? Response.json(bill) : error("Проверьте количество чашек.");
     }
   }
@@ -32,7 +38,7 @@ export async function POST(req: Request) {
     }
     if (misses >= 20)
       return error("Слишком много попыток. Повторите через 30 секунд.", 429);
-    const bill = orders.lookup(code);
+    const bill = await orders.lookup(code);
     if (!bill) {
       misses++;
       return invalid();
@@ -41,16 +47,19 @@ export async function POST(req: Request) {
       return error("Код уже использован или истёк. Попросите новый.");
     return Response.json(bill);
   }
-  const bill = orders.lookup(code);
-  if (!bill || bill.id !== id) return invalid();
-  if (action === "status") return Response.json(bill);
-  if (action === "cancel")
-    return Response.json(orders.finish(code, id, "cancelled"));
+  if (typeof id !== "string") return invalid();
+  if (action === "status" || action === "cancel") {
+    const bill =
+      action === "status"
+        ? await orders.lookup(code)
+        : await orders.finish(code, id, "cancelled");
+    return bill?.id === id ? Response.json(bill) : invalid();
+  }
   if (action !== "pay" && action !== "decline")
     return error("Неизвестная операция");
   if (provider !== undefined && !methods.includes(provider))
     return error("Выберите способ оплаты.");
-  const result = orders.finish(
+  const result = await orders.finish(
     code,
     id,
     action === "pay" ? "approved" : "declined",

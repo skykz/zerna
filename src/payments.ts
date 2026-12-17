@@ -24,6 +24,7 @@ export async function requestBill(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
+  if (res.status >= 500) throw new TypeError("Нет связи с кассой");
   const json = await res.json();
   if (!res.ok) throw new Error(json.error);
   return json;

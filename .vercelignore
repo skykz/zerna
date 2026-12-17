@@ -1,0 +1,7 @@
+.env*
+.agents
+AGENTS.md
+SPEC.md
+tests
+scripts
+*.tsbuildinfo
