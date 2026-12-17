@@ -69,7 +69,7 @@ export default function Login() {
           }}
         />
         <a className="guest-link" href="/confirm">
-          Я гость · Ввести код покупки
+          Я гость · Сканировать QR или ввести код
         </a>
       </form>
     </main>

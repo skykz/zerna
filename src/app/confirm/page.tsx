@@ -1,6 +1,14 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import { Check, CreditCard, Gift, Smartphone, CircleX } from "lucide-react";
+import {
+  ScanLine,
+  Check,
+  CreditCard,
+  Gift,
+  Smartphone,
+  CircleX,
+} from "lucide-react";
+import { Scanner } from "./scanner";
 import { Logo } from "../controls";
 import {
   methods,
@@ -11,6 +19,7 @@ import {
 } from "../../payments";
 
 export default function Confirm() {
+  const [scanning, setScanning] = useState(false);
   const [code, setCode] = useState("");
   const [bill, setBill] = useState<Bill>();
   const [provider, setProvider] = useState<Provider>("Kaspi");
@@ -63,7 +72,18 @@ export default function Confirm() {
     <main className="center">
       <section className="panel text-center">
         <Logo />
-        {!bill ? (
+        {scanning ? (
+          <Scanner
+            onClose={(digits, message) => {
+              setScanning(false);
+              setError(message ?? "");
+              if (digits) {
+                setCode(digits);
+                void send("lookup", digits);
+              }
+            }}
+          />
+        ) : !bill ? (
           <form
             className="mt-7"
             onSubmit={(e) => {
@@ -71,8 +91,23 @@ export default function Confirm() {
               void send("lookup", code);
             }}
           >
-            <h1>Код покупки</h1>
-            <p className="sub">Введите 6 цифр с экрана бариста</p>
+            <h1>Подтверждение покупки</h1>
+            <button
+              className="primary mt-6"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setError("");
+                setScanning(true);
+              }}
+            >
+              <ScanLine size={23} /> Сканировать QR-код
+            </button>
+            <div className="flex items-center gap-3 mt-5 text-sm text-stone-600">
+              <span className="h-px flex-1 bg-stone-200" />
+              или введите 6 цифр
+              <span className="h-px flex-1 bg-stone-200" />
+            </div>
             <input
               className="name text-center tracking-[.26em]"
               aria-label="Код покупки"
@@ -85,7 +120,12 @@ export default function Confirm() {
                 setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
               }
             />
-            <button className="primary" disabled={code.length !== 6 || busy}>
+            <button
+              className={
+                code.length === 6 ? "primary" : "secondary w-full min-h-14"
+              }
+              disabled={code.length !== 6 || busy}
+            >
               {busy ? "Ищем заказ…" : "Открыть заказ"}
             </button>
           </form>
