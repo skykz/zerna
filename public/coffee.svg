@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 550 550">
+ <defs>
+  <g id="leaf">
+   <path fill="currentColor" d="M0 0Q17-66 76-64C119-70 130-43 165-32Q185-24 216-25C189-13 174 12 136 20Q110 30 87 26C52 31 29 14 0 0Z"/>
+   <path fill="#082b22" opacity=".23" d="M0 0Q78-41 151-27L216-25C189-13 174 12 136 20Q110 30 87 26C52 31 29 14 0 0Z"/>
+   <g stroke="#ecdf9e" fill="none" stroke-linecap="round">
+    <path stroke-width="2" d="M0 0Q79-41 152-27L200-25"/>
+    <path stroke-width="1.3" opacity=".75" d="M24-11Q37-39 69-61M51-19Q65-41 95-61M78-26Q92-45 121-53M107-29Q126-42 141-42M135-29L155-35M30-12Q46 12 74 22M57-21Q77 6 105 22M87-26Q107 0 136 16M117-29Q141-6 163 3M145-27L180-9"/>
+   </g>
+  </g>
+  <g id="fruit">
+    <ellipse rx="16" ry="19" fill="currentColor"/>
+    <path d="M2-19C18-12 12 13-8 16C14 30 28-13 2-19" fill="#842b1e" opacity=".44"/>
+    <ellipse cx="-6" cy="-8" rx="3.5" ry="6" transform="rotate(28 -6 -8)" fill="#ffca95" opacity=".75"/>
+    <ellipse cy="13" rx="4" ry="2" fill="#763a25"/>
+  </g>
+  <g id="cherries">
+   <use xlink:href="#fruit" transform="translate(2 -20) rotate(17)" color="#c94f30"/>
+   <use xlink:href="#fruit" transform="translate(-20 -2) rotate(40)" color="#e4843e"/>
+   <use xlink:href="#fruit" transform="translate(24 1) rotate(-17)" color="#b93d26"/>
+   <use xlink:href="#fruit" transform="translate(9 21) rotate(-27)" color="#df5e34"/>
+   <use xlink:href="#fruit" transform="translate(-5 3) rotate(25)" color="#ec7041"/>
+  </g>
+  <filter id="noise"><feTurbulence result="grain" type="fractalNoise" baseFrequency=".48" numOctaves="3" stitchTiles="stitch"/><feComposite in="grain" in2="SourceAlpha" operator="in"/></filter>
+  <clipPath id="clip"><use xlink:href="#plant"/></clipPath>
+  <g id="plant">
+    <path d="M-15 582Q94 351 313 268L375 245Q126 329-15 620" fill="#674c27"/>
+    <path d="M93 441Q122 319 94 172M217 328Q308 314 418 380M132 399Q254 397 315 481" fill="none" stroke="#674c27" stroke-width="6"/>
+    <use xlink:href="#leaf" color="#457a52" transform="translate(101 228) rotate(-87) scale(.94)"/>
+    <use xlink:href="#leaf" color="#225b3f" transform="translate(105 285) rotate(-126) scale(1.16)"/>
+    <use xlink:href="#leaf" color="#89a552" transform="translate(103 275) rotate(-45) scale(.74)"/>
+    <use xlink:href="#leaf" color="#668f47" transform="translate(95 392) rotate(-145) scale(1.05)"/>
+    <use xlink:href="#leaf" color="#38704b" transform="translate(186 351) rotate(-61) scale(.98)"/>
+    <use xlink:href="#leaf" color="#8ca557" transform="translate(281 287) rotate(-38) scale(.97)"/>
+    <use xlink:href="#leaf" color="#286447" transform="translate(298 276) rotate(5) scale(1.05)"/>
+    <use xlink:href="#leaf" color="#67924e" transform="translate(322 339) rotate(28) scale(1.06)"/>
+    <use xlink:href="#leaf" color="#194e3b" transform="translate(220 330) rotate(51) scale(.89)"/>
+    <use xlink:href="#leaf" color="#89a353" transform="translate(90 445) rotate(68) scale(1.26)"/>
+    <use xlink:href="#leaf" color="#3a734b" transform="translate(161 400) rotate(44) scale(1.28)"/>
+    <use xlink:href="#leaf" color="#255941" transform="translate(72 464) rotate(-164)"/>
+    <use xlink:href="#cherries" transform="translate(102 255) scale(.79)"/>
+    <use xlink:href="#cherries" transform="translate(294 274) rotate(19) scale(.88)"/>
+    <use xlink:href="#cherries" transform="translate(143 383) rotate(50) scale(1.15)"/>
+    <use xlink:href="#cherries" transform="translate(96 423) rotate(85)"/>
+  </g>
+ </defs>
+ <use xlink:href="#plant"/>
+ <use xlink:href="#plant" filter="url(#noise)" opacity=".18" style="mix-blend-mode:multiply"/>
+</svg>
