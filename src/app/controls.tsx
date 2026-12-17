@@ -102,3 +102,49 @@ export function Pad({
     </fieldset>
   );
 }
+
+export function Header({
+  children,
+  guest = false,
+}: {
+  children?: React.ReactNode;
+  guest?: boolean;
+}) {
+  return (
+    <header className="topbar">
+      <div className="bar-content">
+        <Logo />
+        <nav aria-label="Разделы">
+          {children ?? (
+            <>
+              {guest ? (
+                <span aria-current="page">Гостю</span>
+              ) : (
+                <a href="/confirm">Гостю</a>
+              )}
+              {guest ? (
+                <a href="/">Бариста</a>
+              ) : (
+                <span aria-current="page">Бариста</span>
+              )}
+            </>
+          )}
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+export function Cup() {
+  return (
+    <div className="cup" aria-hidden="true">
+      <img
+        src="/zerna-cup.webp"
+        width="1536"
+        height="1024"
+        alt=""
+        fetchPriority="high"
+      />
+    </div>
+  );
+}

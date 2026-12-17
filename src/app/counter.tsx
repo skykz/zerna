@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
+  ChevronLeft,
   ChartNoAxesColumn,
   Check,
   Coffee,
@@ -16,7 +16,7 @@ import {
 import { Checkout } from "./checkout";
 import { money, requestBill, unitPrice, type Bill } from "../payments";
 import { logout } from "./actions";
-import { Logo, Pad } from "./controls";
+import { Header, Cup, Pad } from "./controls";
 import {
   digits,
   formatPhone,
@@ -49,14 +49,14 @@ function Stats({ guests }: { guests: Guests }) {
     <>
       <h1>Статистика</h1>
       <p className="sub">За всё время в этом браузере</p>
-      <dl className="mt-6 grid grid-cols-2 gap-3">
+      <dl className="metrics">
         {items.map(({ icon: Icon, label, count }) => (
-          <div className="tile" key={label}>
+          <div className="metric" key={label}>
             <dt>
               <Icon className="mb-3" />
               {label}
             </dt>
-            <dd className="text-3xl font-extrabold">{count}</dd>
+            <dd>{count.toLocaleString("ru-RU")}</dd>
           </div>
         ))}
       </dl>
@@ -67,7 +67,11 @@ function Stats({ guests }: { guests: Guests }) {
 function Stamps({ guest }: { guest: Guest }) {
   const progress = guest.cups % 6;
   return (
-    <div className="tile my-5">
+    <div className="wallet">
+      <div className="wallet-label">
+        <span>Карта гостя</span>
+        <span>{progress} из 5</span>
+      </div>
       <div
         className="flex items-center justify-between gap-1"
         aria-hidden="true"
@@ -83,7 +87,7 @@ function Stamps({ guest }: { guest: Guest }) {
           </div>
         ))}
       </div>
-      <p className="mt-3 text-sm font-bold">
+      <p className="mt-4 font-medium">
         {progress === 5
           ? "Следующий кофе бесплатно"
           : `До подарка ещё ${5 - progress} ${progress === 0 ? "чашек" : progress === 4 ? "чашка" : "чашки"}`}
@@ -216,10 +220,9 @@ export default function Counter({ origin }: { origin: string }) {
 
   return (
     <div className="workspace">
-      <header className="flex items-center justify-between">
-        <Logo />
+      <Header>
         {!ticket && !busy && (
-          <nav className="flex items-center gap-2">
+          <>
             <button
               className="secondary"
               onClick={() => {
@@ -244,16 +247,13 @@ export default function Counter({ origin }: { origin: string }) {
                 <LogOut size={20} />
               </button>
             </form>
-          </nav>
+          </>
         )}
-      </header>
+      </Header>
 
-      <main className="center">
-        <section
-          className={
-            "panel text-center " + (screen === "phone" ? "search" : "wide")
-          }
-        >
+      <main className={screen === "phone" ? "center split" : "center"}>
+        {screen === "phone" && <Cup />}
+        <section className={`panel ${screen}`}>
           {error && (
             <p role="alert" className="error mb-4">
               {error}
@@ -286,7 +286,7 @@ export default function Counter({ origin }: { origin: string }) {
               }}
             >
               <h1>Телефон гостя</h1>
-              <label className="phone">
+              <label className="phone-input">
                 +7
                 <input
                   type="tel"
@@ -329,7 +329,7 @@ export default function Counter({ origin }: { origin: string }) {
               className="back"
               disabled={busy}
             >
-              <ArrowLeft size={18} />
+              <ChevronLeft size={18} />
               Назад
             </button>
           )}
@@ -363,75 +363,82 @@ export default function Counter({ origin }: { origin: string }) {
           {guest && (screen === "order" || screen === "done") && (
             <>
               {screen === "done" && (
-                <div
-                  role="status"
-                  className="mb-4 flex items-center justify-center gap-2 font-bold text-emerald-800"
-                >
+                <div role="status" className="done-label">
                   <Check />
                   Заказ учтён{savedGifts > 0 && " · В подарок: " + savedGifts}
                 </div>
               )}
               {screen === "done" && paid && (
-                <p className="text-sm mb-4">
+                <p className="note">
                   {paid.amount
                     ? `${paid.provider} · ${money(paid.amount)} · Тестовая оплата`
                     : "Без оплаты"}
                 </p>
               )}
-              <h1 className="wrap-anywhere">{guest.name}</h1>
-              <p className="sub">
-                +7 {formatPhone(phone)} · Визитов: {guest.visits}
-              </p>
-              <Stamps guest={guest} />
-              {screen === "done" ? (
-                <button className="primary" onClick={() => go("phone")}>
-                  Следующий гость
-                </button>
-              ) : (
-                <>
-                  <p className="font-medium">Всего чашек в заказе</p>
-                  <div className="my-3 flex items-center justify-center gap-4">
+              <div className="order-grid">
+                <div className="guest-info">
+                  <h1 className="wrap-anywhere">{guest.name}</h1>
+                  <p className="sub">
+                    +7 {formatPhone(phone)} · Визитов: {guest.visits}
+                  </p>
+                  <Stamps guest={guest} />
+                </div>
+                {screen === "done" ? (
+                  <button className="primary" onClick={() => go("phone")}>
+                    Следующий гость
+                  </button>
+                ) : (
+                  <div className="order-controls">
+                    <h2>Заказ</h2>
+                    <div className="receipt">
+                      <div>
+                        <span>Всего чашек</span>
+                        <div className="stepper">
+                          <button
+                            disabled={busy || count <= 1}
+                            onClick={() => setCount(count - 1)}
+                            aria-label="Уменьшить"
+                          >
+                            <Minus size={19} />
+                          </button>
+                          <output>{count}</output>
+                          <button
+                            disabled={busy}
+                            onClick={() => setCount(count + 1)}
+                            aria-label="Увеличить"
+                          >
+                            <Plus size={19} />
+                          </button>
+                        </div>
+                      </div>
+                      <div>
+                        <span>К оплате: {count - gifts}</span>
+                        <span>В подарок: {gifts}</span>
+                      </div>
+                      <div className="total">
+                        <span>Итого</span>
+                        <b>{money((count - gifts) * unitPrice)}</b>
+                      </div>
+                    </div>
+                    <p className="note">
+                      {count === gifts
+                        ? "Без оплаты"
+                        : `Тестовая оплата · ${money(unitPrice)} за чашку`}
+                    </p>
                     <button
-                      className="secondary step"
-                      disabled={busy || count <= 1}
-                      onClick={() => setCount(count - 1)}
-                      aria-label="Уменьшить"
-                    >
-                      <Minus />
-                    </button>
-                    <output className="min-w-14 text-3xl font-bold">
-                      {count}
-                    </output>
-                    <button
-                      className="secondary step"
+                      className="primary checkout"
                       disabled={busy}
-                      onClick={() => setCount(count + 1)}
-                      aria-label="Увеличить"
+                      onClick={startCheckout}
                     >
-                      <Plus />
+                      {busy
+                        ? "Создаём код…"
+                        : count === gifts
+                          ? "Показать QR для подарка"
+                          : "Показать QR-код"}
                     </button>
                   </div>
-                  <p className="sub mb-5">
-                    К оплате: {count - gifts} · В подарок: {gifts}
-                  </p>
-                  <p className="text-sm mb-3">
-                    {count === gifts
-                      ? "Без оплаты"
-                      : `Тестовая оплата · ${money(unitPrice)} за чашку`}
-                  </p>
-                  <button
-                    className="primary checkout"
-                    disabled={busy}
-                    onClick={startCheckout}
-                  >
-                    {busy
-                      ? "Создаём код…"
-                      : count === gifts
-                        ? "Показать QR для подарка"
-                        : `Показать QR · ${money((count - gifts) * unitPrice)}`}
-                  </button>
-                </>
-              )}
+                )}
+              </div>
             </>
           )}
         </section>

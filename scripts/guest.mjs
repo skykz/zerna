@@ -17,7 +17,7 @@ const mime = {
   ".css": "text/css",
   ".js": "application/javascript",
   ".woff2": "font/woff2",
-  ".svg": "image/svg+xml",
+  ".webp": "image/webp",
 };
 const server = createServer(async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
@@ -39,14 +39,14 @@ const server = createServer(async (req, res) => {
         !type ||
         path.includes("..") ||
         !(
-          path === "/coffee.svg" ||
+          path === "/zerna-cup.webp" ||
           /^\/_next\/static\/[a-zA-Z0-9_./%~-]+$/.test(path)
         )
       )
         return fail(404);
       const asset = await readFile(
-        path === "/coffee.svg"
-          ? "public/coffee.svg"
+        path === "/zerna-cup.webp"
+          ? "public/zerna-cup.webp"
           : ".next/" + path.substring(7),
       );
       res.setHeader("Content-Type", type);

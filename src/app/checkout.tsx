@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { Check, Gift } from "lucide-react";
+import { Check, Gift, Clock3, CircleX } from "lucide-react";
 import { money, requestBill, type Bill } from "../payments";
 
 export function Checkout({
@@ -99,43 +99,43 @@ export function Checkout({
           <p className="sub">
             Чашек: {bill.count} · В подарок: {bill.gifts}
           </p>
-          <p className="font-bold mt-1">
+          <p className="amount">
             {bill.amount
               ? `Тестовая оплата · ${money(bill.amount)}`
               : "Без оплаты"}
           </p>
-          <div className="my-3">
+          <div className="qr-area">
             <QRCodeSVG
               value={url + "#" + ticket.code}
               title="QR-код покупки"
-              size={212}
+              size={240}
               level="M"
               marginSize={4}
-              fgColor="#142f25"
-              className="mx-auto max-w-full h-auto rounded-xl"
+              fgColor="#101013"
+              className="qr-image"
             />
+            <div>
+              <p>Сканируйте QR или введите код на странице</p>
+              <a
+                className="qr-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                href={url}
+              >
+                {url.replace(/^https?:\/\//, "")}
+              </a>
+              <div className="digits" aria-label="Код покупки">
+                {ticket.code}
+              </div>
+              <p className="timer" role="status">
+                <Clock3 size={16} /> Ждём подтверждения ·{" "}
+                {Math.floor(seconds / 60)}:
+                {String(seconds % 60).padStart(2, "0")}
+              </p>
+            </div>
           </div>
-          <p className="text-sm">Сканируйте QR или введите код на странице</p>
-          <a
-            className="text-emerald-800 underline underline-offset-4 break-all"
-            target="_blank"
-            rel="noopener noreferrer"
-            href={url}
-          >
-            {url.replace(/^https?:\/\//, "")}
-          </a>
-          <div
-            className="my-3 font-extrabold text-3xl tracking-[.18em] tabular-nums"
-            aria-label="Код покупки"
-          >
-            {ticket.code}
-          </div>
-          <p className="text-sm text-stone-600" role="status">
-            Ждём подтверждения · {Math.floor(seconds / 60)}:
-            {String(seconds % 60).padStart(2, "0")}
-          </p>
           <button
-            className="secondary w-full mt-4"
+            className="guest-link cancel"
             disabled={busy}
             onClick={cancel}
           >
@@ -144,7 +144,9 @@ export function Checkout({
         </>
       ) : bill.state === "approved" ? (
         <>
-          <Check className="mx-auto mb-4 text-emerald-700" size={44} />
+          <div className="result success">
+            <Check />
+          </div>
           <h1>Гость подтвердил заказ</h1>
           <p className="sub mb-5">
             {bill.amount
@@ -164,6 +166,9 @@ export function Checkout({
         </>
       ) : (
         <>
+          <div className="result failure">
+            <CircleX />
+          </div>
           <h1>
             {bill.state === "declined"
               ? "Оплата отклонена"

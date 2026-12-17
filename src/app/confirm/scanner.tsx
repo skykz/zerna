@@ -137,8 +137,8 @@ export function Scanner({
 
   return (
     <>
-      <h1 className="mt-5">Сканирование QR</h1>
-      <div className="relative isolate mt-5 mx-auto aspect-square max-w-[min(310px,44svh)] overflow-hidden rounded-3xl bg-[#142f25]">
+      <h1>Сканирование QR</h1>
+      <div className="relative isolate mt-5 mx-auto aspect-square max-w-[min(310px,44svh)] overflow-hidden rounded-3xl bg-[#1d1d1f]">
         <ScanLine
           aria-hidden
           className="absolute inset-0 m-auto text-white/50"
@@ -152,15 +152,12 @@ export function Scanner({
           aria-label="Камера для QR-кода"
           className="absolute inset-0 size-full object-cover"
         />
-        <div
-          aria-hidden
-          className="absolute inset-[10%] rounded-2xl border-2 border-white/90 shadow-[0_0_0_80px_#10261d55]"
-        />
+        <div aria-hidden className="absolute scanner-frame" />
       </div>
       <p role="status" className="sub mt-4">
         {hint}
       </p>
-      <button className="secondary w-full mt-5" onClick={() => onClose()}>
+      <button className="guest-link" onClick={() => onClose()}>
         Ввести код вручную
       </button>
     </>
